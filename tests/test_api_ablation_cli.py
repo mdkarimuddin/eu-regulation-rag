@@ -25,8 +25,13 @@ def client(make_pipeline):
 
 def test_health_and_home(client):
     c, pipe = client
-    assert c.get("/health").json() == {"status": "ok", "chunks": len(pipe.index.chunks), "embedder": "hashing-512"}
+    body = c.get("/health").json()
+    assert body["status"] == "ok"
+    assert body["chunks"] == len(pipe.index.chunks)
+    assert body["embedder"] == "hashing-512"
+    assert "llm_key_set" in body
     assert "not legal advice" in c.get("/").text
+    assert c.head("/").status_code == 200
 
 
 def test_ask_endpoint(client):

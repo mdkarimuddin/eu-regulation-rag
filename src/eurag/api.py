@@ -81,12 +81,8 @@ def create_app(get_pipeline: Callable[[], RagPipeline]) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        # Index-only check so Render health passes without calling Anthropic.
-        # /ask still requires ANTHROPIC_API_KEY via get_pipeline().
         try:
-            from eurag.config import pipeline_from_env
-
-            p = pipeline_from_env(with_llm=False)
+            p = get_pipeline()
         except Exception as exc:  # noqa: BLE001 - report any startup problem as unhealthy
             raise HTTPException(503, f"pipeline unavailable: {type(exc).__name__}") from exc
         key = os.environ.get("ANTHROPIC_API_KEY", "")
@@ -94,7 +90,7 @@ def create_app(get_pipeline: Callable[[], RagPipeline]) -> FastAPI:
             "status": "ok",
             "chunks": len(p.index.chunks),
             "embedder": p.index.meta.get("embedder"),
-            "llm_key_set": bool(key) and not key.strip().endswith("..."),
+            "llm_key_set": bool(key) and key.strip() not in {"...", "sk-ant-..."} and not key.strip().endswith("..."),
         }
 
     @app.post("/ask", response_model=AskResponse)
@@ -138,7 +134,11 @@ def app_from_env() -> FastAPI:
         if "p" not in holder:
             from eurag.config import pipeline_from_env
 
-            holder["p"] = pipeline_from_env()
+            # Index-first so /health can pass on Render even before LLM is needed.
+            # With a real key, load the LLM too so /ask works without a second build.
+            key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+            has_key = bool(key) and key not in {"...", "sk-ant-..."} and not key.endswith("...")
+            holder["p"] = pipeline_from_env(with_llm=has_key)
         return holder["p"]
 
     return create_app(getter)
