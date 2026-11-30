@@ -13,5 +13,7 @@ RUN apt-get update \
 # Build the index at image build time so the container starts fast. Needs data/processed/*.jsonl in the build context.
 RUN eurag build-index --processed data/processed --embedder st --out /app/index
 ENV EURAG_INDEX=/app/index EURAG_EMBEDDER=st
+# Render/Fly set PORT; default 8000 for local Docker.
+ENV PORT=8000
 EXPOSE 8000
-CMD ["eurag", "serve", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "eurag serve --host 0.0.0.0 --port ${PORT:-8000}"]

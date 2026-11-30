@@ -17,7 +17,7 @@ Information about the text of the law, not legal advice.
 | Corpus | Official Journal text of the GDPR (99 articles) and the AI Act (113 articles + 13 annexes), parsed 22 Oct 2026. EUR-Lex HTML is WAF-blocked for curl; fetch falls back to the Publications Office Cellar CELEX expression. |
 | Retrieval eval (bge-small) | Run on 95 answerable gold questions. Hybrid recall@5 = 0.947. Table below. |
 | Gold set | 119 cases: 95 answerable + 23 unanswerable + 1 injection. Drafted cases checked against the OJ article text (`verified-oj`); 63 further cases written from the same text (`mine`). |
-| Full answers, faithfulness, cost | **Not run.** Needs `ANTHROPIC_API_KEY`. |
+| Full answers with Claude (local Docker) | **Done 30 Nov 2026** — image builds; `/health` OK; sample `/ask` answers cite GDPR/AI Act articles. See `docs/LOCAL_DOCKER_RUN.md`. Full gold-set faithfulness/cost sweep still not run. |
 | pgvector backend | Built; verified only by the CI integration job. |
 | Live deployment, two real users | Not done. |
 
