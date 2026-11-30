@@ -14,10 +14,13 @@ Goal: run `eu-regulation-rag` on the Mac with Docker Desktop + Anthropic API, ve
 
    ```bash
    cd /Users/mduddin/Downloads/Jobs_CVs/github_repos/eu-regulation-rag
-   docker build -t eu-regulation-rag .
+   # Quality local image (sentence-transformers; needs ~2GB RAM at runtime):
+   docker build --build-arg PIP_EXTRAS=embeddings,anthropic --build-arg EMBEDDER=st -t eu-regulation-rag .
+   # Lite / Render Free default (hashing embedder, fits 512MB):
+   # docker build -t eu-regulation-rag .
    ```
 
-   Build completed successfully (~3–4 minutes on this machine). The Dockerfile runs `eurag build-index --embedder st` at build time.
+   Build completed successfully (~3–4 minutes on this machine with the ST args used that day).
 
 4. First run **without** `ANTHROPIC_API_KEY` → `/health` and `/ask` returned `LLMError` / HTTP 503. Expected.
 5. Created an Anthropic **API key** in the Claude Console (not Workload Identity Federation — that path is for GitHub Actions / cloud OIDC later).

@@ -4,6 +4,19 @@
 **Local Docker gate (done 30 Nov 2026):** image builds and serves with Anthropic; see `docs/LOCAL_DOCKER_RUN.md`.  
 **Recommended host:** [Render](https://render.com) Free Web Service (Docker).
 
+### Memory (why Free deploy OOM’d)
+Render **Free / Starter = 512MB**. Loading `sentence-transformers` (`bge-small`) exceeds that → *Ran out of memory (used over 512MB)*.
+
+Default Dockerfile is therefore **lite**: `EURAG_EMBEDDER=hashing`, install `.[anthropic]` only (no ST). Good enough for a public demo + Anthropic answers; retrieval quality is below the published hybrid recall@5 = 0.947 (that number needs the `st` index).
+
+For the full ST model on Render, use a **2GB** plan and build with:
+
+```bash
+docker build --build-arg PIP_EXTRAS=embeddings,anthropic --build-arg EMBEDDER=st -t eu-regulation-rag .
+```
+
+(Or set those as Docker build-args in Render.)
+
 ## Render (click path)
 
 1. Push latest Dockerfile (`PORT`-aware CMD), `docs/LOCAL_DOCKER_RUN.md`, and README status updates to `main` if they are only local.
