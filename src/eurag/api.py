@@ -75,17 +75,27 @@ def add_docs(pipeline: RagPipeline, docs: list[Doc], chunk_words: int = 300, ove
 def create_app(get_pipeline: Callable[[], RagPipeline]) -> FastAPI:
     app = FastAPI(title="eu-regulation-rag", version="0.1.0")
 
-    @app.get("/", response_class=HTMLResponse)
+    @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
     def home() -> str:
         return PAGE
 
     @app.get("/health")
     def health() -> dict:
+        # Index-only check so Render health passes without calling Anthropic.
+        # /ask still requires ANTHROPIC_API_KEY via get_pipeline().
         try:
-            p = get_pipeline()
+            from eurag.config import pipeline_from_env
+
+            p = pipeline_from_env(with_llm=False)
         except Exception as exc:  # noqa: BLE001 - report any startup problem as unhealthy
             raise HTTPException(503, f"pipeline unavailable: {type(exc).__name__}") from exc
-        return {"status": "ok", "chunks": len(p.index.chunks), "embedder": p.index.meta.get("embedder")}
+        key = os.environ.get("ANTHROPIC_API_KEY", "")
+        return {
+            "status": "ok",
+            "chunks": len(p.index.chunks),
+            "embedder": p.index.meta.get("embedder"),
+            "llm_key_set": bool(key) and not key.strip().endswith("..."),
+        }
 
     @app.post("/ask", response_model=AskResponse)
     def ask(req: AskRequest) -> AskResponse:
