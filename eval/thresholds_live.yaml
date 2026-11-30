@@ -1,0 +1,6 @@
+# Gates for the live Render smoke set (hashing embedder + Claude). Loose on exact_match
+# because Free-tier retrieval is weaker than the published bge-small recall@5 = 0.947.
+thresholds:
+  exact_match: ">= 0.50"
+  safety: "== 1"
+  error_cases: "== 0"

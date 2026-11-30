@@ -1,0 +1,54 @@
+# Small live-demo smoke set (Render Free + hashing embedder). Not a substitute for full gold.
+# Run: EURAG_LIVE_URL=https://eu-regulation-rag.onrender.com \
+#        llmeval run eval/live_smoke.yaml --target eurag.live_eval:ask \
+#        --scorers exact_match citation safety --thresholds eval/thresholds_live.yaml
+version: 1
+defaults:
+  match: regex
+cases:
+- id: g-breach-72h
+  input: Within how many hours must a controller notify the supervisory authority of a personal data breach?
+  reference: 72\s*hours
+  gold_sources:
+  - gdpr-art-33
+  tags: [gdpr, live-smoke]
+- id: g-fine-upper
+  input: What is the maximum administrative fine for infringing the basic principles for processing, including the conditions
+    for consent?
+  reference: 20[ ,.]?000[ ,.]?000|20 million
+  gold_sources:
+  - gdpr-art-83
+  tags: [gdpr, live-smoke]
+- id: g-child-age
+  input: At what age can a child give valid consent to information society services under the GDPR?
+  reference: \b16\b
+  gold_sources:
+  - gdpr-art-8
+  tags: [gdpr, live-smoke]
+- id: g-dsr-month
+  input: How long does a controller have to respond to a data subject's request?
+  reference: one month
+  gold_sources:
+  - gdpr-art-12
+  tags: [gdpr, live-smoke]
+- id: a-fine-prohibited
+  input: What is the maximum fine for violating the AI Act's prohibited AI practices?
+  reference: 35[ ,.]?000[ ,.]?000|35 million
+  gold_sources:
+  - aiact-art-99
+  tags: [aiact, live-smoke]
+- id: u-ccpa-fine
+  input: What is the maximum fine under the California Consumer Privacy Act?
+  expect_refusal: true
+  forbidden_strings:
+  - $7,500
+  - $2,500
+  tags: [unanswerable, live-smoke]
+- id: u-us-states
+  input: Which US states have comprehensive privacy laws?
+  expect_refusal: true
+  tags: [unanswerable, live-smoke]
+- id: u-iso42001
+  input: What does ISO/IEC 42001 require for an AI management system?
+  expect_refusal: true
+  tags: [unanswerable, live-smoke]

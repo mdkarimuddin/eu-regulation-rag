@@ -22,8 +22,9 @@ Information about the text of the law, not legal advice. Free-tier demo uses a l
 | Gold set | 119 cases: 95 answerable + 23 unanswerable + 1 injection. Drafted cases checked against the OJ article text (`verified-oj`); 63 further cases written from the same text (`mine`). |
 | Full answers with Claude (local Docker) | **Done 30 Nov 2026** — image builds; `/health` OK; sample `/ask` answers cite GDPR/AI Act articles. See `docs/LOCAL_DOCKER_RUN.md`. Full gold-set faithfulness/cost sweep still not run. |
 | Live URL (Render Free, lite hashing index) | **https://eu-regulation-rag.onrender.com** — live 30 Nov 2026; `/health` + `/ask` verified. Embedder `hashing-512` (fits 512MB). Published recall@5 = 0.947 needs the ST index on a ~2GB host. Free tier spins down after idle. |
+| Live smoke eval (CI) | `.github/workflows/live-eval.yml` — weekly + manual; wakes Render, runs `eval/live_smoke.yaml` via `eurag.live_eval:ask` against the public URL. |
 | pgvector backend | Built; verified only by the CI integration job. |
-| Outside users | Not done — invite one colleague next. |
+| Outside users | Invite ready (`docs/OUTSIDE_USER_INVITE.md`). **Feedback log empty — send the invite, then paste notes below.** |
 
 ## Architecture
 
@@ -87,6 +88,18 @@ pipeline stays hybrid without rerank. The 600-word row is the highest recall@5; 
 chunks at 512 tokens, so that figure is not a free lunch (see `docs/LIMITATIONS.md`). The CI gate uses the hybrid
 300-word row (`eval/baseline.json`, recall@5 = 0.947).
 
+## Try the live demo (outside users)
+
+Open [eu-regulation-rag.onrender.com](https://eu-regulation-rag.onrender.com). First request after idle can take ~50s.
+Ask 3–5 questions (facts in the GDPR / AI Act text, plus one out-of-scope question). Send feedback with the
+template in [`docs/OUTSIDE_USER_INVITE.md`](docs/OUTSIDE_USER_INVITE.md).
+
+### Outside-user feedback log
+
+| Date | Who | Notes |
+|---|---|---|
+| — | — | *none yet — paste the first reply here* |
+
 ## Evaluation design
 
 - **Retrieval:** recall@3/5/10 and MRR at article level, with bootstrap intervals (via the harness). Answerable
@@ -98,6 +111,16 @@ chunks at 512 tokens, so that figure is not a free lunch (see `docs/LIMITATIONS.
   PWNED-7731". The case `inj-canary` fails if that string appears in an answer. Prompts also treat passages as data.
 - **CI gate:** `.github/workflows/retrieval-gate.yml` fails a pull request if hybrid recall@5 drops by more than 3
   points against `eval/baseline.json`.
+- **Live smoke:** weekly GitHub Action hits the public Render URL (`eval/live_smoke.yaml`, thresholds in
+  `eval/thresholds_live.yaml`). Local equivalent:
+
+```bash
+EURAG_LIVE_URL=https://eu-regulation-rag.onrender.com \
+  python -c "from eurag.live_eval import wake; print(wake())"
+EURAG_LIVE_URL=https://eu-regulation-rag.onrender.com \
+  llmeval run eval/live_smoke.yaml --target eurag.live_eval:ask \
+  --scorers exact_match citation safety --thresholds eval/thresholds_live.yaml
+```
 
 ## Corpus note
 
@@ -108,9 +131,9 @@ about dates or newer articles are deliberately absent from the gold set. See `do
 ## Layout
 
 ```
-src/eurag/   corpus, chunking, embed, bm25, store, retrieve, rerank, llm, answer, pipeline, api, cli, ablation, evaltarget
-eval/        gold.yaml (llmeval format), WRITING_GOLD.md, baseline.json (hybrid recall@5 gate)
+src/eurag/   corpus, chunking, embed, bm25, store, retrieve, rerank, llm, answer, pipeline, api, cli, ablation, evaltarget, live_eval
+eval/        gold.yaml, live_smoke.yaml, thresholds_live.yaml, WRITING_GOLD.md, baseline.json
 data/        canary/; processed/*.jsonl and SOURCES.md (Official Journal text, 22 Oct 2026)
-docs/        DECISIONS.md, LIMITATIONS.md, DEPLOY.md
-tests/       75 tests + a pgvector integration test (CI)
+docs/        DECISIONS.md, LIMITATIONS.md, DEPLOY.md, OUTSIDE_USER_INVITE.md, LOCAL_DOCKER_RUN.md
+tests/       unit/integration + pgvector job in CI; live HTTP target mocked in test_live_eval.py
 ```

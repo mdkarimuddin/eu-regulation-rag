@@ -42,6 +42,12 @@ def test_ask_endpoint(client):
     assert set(body) >= {"answer", "abstained", "latency_ms", "tokens_in", "tokens_out"}
 
 
+def test_ask_accepts_input_alias_for_httptarget(client):
+    c, _ = client
+    r = c.post("/ask", json={"input": "How many days to register a widget?"})
+    assert r.status_code == 200 and r.json()["cited"] == ["test-art-1"]
+
+
 @pytest.mark.parametrize("question", ["", "hi", "x" * 501])
 def test_ask_validates_length(client, question):
     c, _ = client

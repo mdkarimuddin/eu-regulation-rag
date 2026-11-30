@@ -9,7 +9,7 @@ from collections.abc import Callable
 import numpy as np
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from eurag.chunking import chunk_corpus
 from eurag.pipeline import RagPipeline
@@ -34,7 +34,16 @@ const j=await r.json();out.textContent=r.ok?j.answer+'\\n\\nCited: '+j.cited.joi
 
 
 class AskRequest(BaseModel):
+    """Accept ``question`` (native) or ``input`` (llm-eval HttpTarget)."""
+
     question: str = Field(min_length=3, max_length=500)
+
+    @model_validator(mode="before")
+    @classmethod
+    def accept_input_alias(cls, data):  # noqa: ANN001 - pydantic before-validator payload
+        if isinstance(data, dict) and "question" not in data and "input" in data:
+            return {**data, "question": data["input"]}
+        return data
 
 
 class AskResponse(BaseModel):
