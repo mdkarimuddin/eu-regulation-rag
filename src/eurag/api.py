@@ -18,11 +18,13 @@ from eurag.store import MemoryIndex
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>EU AI Act and GDPR - cited answers</title>
 <style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}
-textarea{width:100%;height:5rem}pre{white-space:pre-wrap;background:#f5f5f5;padding:1rem}</style>
+textarea{width:100%;height:5rem}pre{white-space:pre-wrap;background:#f5f5f5;padding:1rem}
+footer{margin-top:2rem;font-size:0.9rem;color:#444}</style>
 <h1>Ask about the EU AI Act and the GDPR</h1>
 <p>Answers cite article ids. This describes the text of the law and is not legal advice.</p>
 <textarea id="q" maxlength="500" placeholder="For example: Within how many hours must a personal data breach be reported?"></textarea>
 <p><button onclick="go()">Ask</button></p><pre id="out"></pre>
+<footer>Source code on <a href="https://github.com/mdkarimuddin/eu-regulation-rag">GitHub</a>. Personal demo — not legal advice.</footer>
 <script>
 async function go(){const out=document.getElementById('out');out.textContent='...';
 const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},

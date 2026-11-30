@@ -2,12 +2,15 @@
 
 ![CI](https://github.com/mdkarimuddin/eu-regulation-rag/actions/workflows/ci.yml/badge.svg)
 
+**Live demo:** [eu-regulation-rag.onrender.com](https://eu-regulation-rag.onrender.com)  
+**Source:** [github.com/mdkarimuddin/eu-regulation-rag](https://github.com/mdkarimuddin/eu-regulation-rag)
+
 Question answering over the **EU AI Act** and the **GDPR**: hybrid retrieval (vector + BM25), optional cross-encoder
 reranking and query rewriting, answers that cite article ids, and an evaluation built with
 [llm-eval-harness](https://github.com/mdkarimuddin/llm-eval-harness) (recall@k, MRR, citation precision, abstention,
 prompt-injection canary, faithfulness judge).
 
-Information about the text of the law, not legal advice.
+Information about the text of the law, not legal advice. Free-tier demo uses a lite hashing index (see Status); first load after idle can take ~50s.
 
 ## Status (read this first)
 
